@@ -2330,6 +2330,8 @@ if(window.addEventListener) window.addEventListener("resize",()=>{ if(TS>=0) dra
 
 // ---------- 7. ZELFSTANDIG (als losse website): beginscherm-tip, backup, over ----------
 const SITE=!window.claude;
+// Welke browser? Zodat de uitleg niet altijd 'Safari' zegt (Irene, 2026-12-03)
+const browserNaam=()=>{const u=navigator.userAgent||"";return /CriOS/.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/EdgiOS|Edg\//.test(u)?"Edge":/SamsungBrowser/.test(u)?"Samsung Internet":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"je browser";};
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){return false;}};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let HINT=false; try{HINT=SITE&&!isApp()&&!localStorage.getItem("hophap-hint")&&!localStorage.getItem("hophap-safari");}catch(e){} // koos je bewust voor Safari? dan niet nog eens vragen
@@ -2347,7 +2349,7 @@ function openGate(){
     <ol class="gate">${stap(1,ic("share"),"Tik op <b>Deel</b>. Zie je die knop niet? Tik dan eerst op <b>···</b>.")}
       ${stap(2,ic("plus"),"Kies <b>Zet op beginscherm</b>.")}
       ${stap(3,`<span class="logo lg-hh lg-stap">${LOGO}</span>`,"Open HopHap vanaf je beginscherm.")}</ol>
-    <button class="link" data-gate="safari">Liever in Safari gebruiken</button></div>`;
+    <button class="link" data-gate="safari">Liever in ${browserNaam()} gebruiken</button></div>`;
   el.firstElementChild.focus({preventScroll:true});
 }
 // ---------- Deelkaart ----------
@@ -2459,7 +2461,7 @@ function openBewaar(){
   const stap=(n,icoon,tekst)=>`<li class="gate-stap"><span class="gate-nr">${n}</span><span class="gate-ic">${icoon}</span><span>${tekst}</span></li>`;
   const ios=isIOS();
   sheetWrap("Zet HopHap op je beginscherm",`<div><h2>Zet HopHap op je beginscherm</h2>
-    <p class="muted">${ios?"Je gebruikt HopHap nu in Safari. Open je HopHap een week niet, dan wist Safari je planning. Ook als je je geschiedenis wist, ben je alles kwijt. Op je beginscherm blijft alles bewaard.":"Je gebruikt HopHap nu in de browser. Wis je je geschiedenis, of raakt je telefoon vol, dan kan je planning weg zijn. Op je beginscherm blijft alles bewaard."}</p></div>
+    <p class="muted">${ios&&browserNaam()==="Safari"?"Je gebruikt HopHap nu in Safari. Open je HopHap een week niet, dan wist Safari je planning. Ook als je je geschiedenis wist, ben je alles kwijt. Op je beginscherm blijft alles bewaard.":ios?`Je gebruikt HopHap nu in ${browserNaam()}. Open je HopHap een tijdje niet, dan kan ${browserNaam()} je planning wissen. Ook als je je geschiedenis wist, ben je alles kwijt. Op je beginscherm blijft alles bewaard.`:`Je gebruikt HopHap nu in ${browserNaam()}. Wis je je geschiedenis, of raakt je telefoon vol, dan kan je planning weg zijn. Op je beginscherm blijft alles bewaard.`}</p></div>
     <ol class="gate">${ios?stap(1,ic("share"),"Tik op <b>Deel</b>. Zie je die knop niet? Tik dan eerst op <b>···</b>."):stap(1,"⋮","Tik rechtsboven op <b>⋮</b>.")}
       ${stap(2,ic("plus"),ios?"Kies <b>Zet op beginscherm</b>.":"Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.")}
       ${stap(3,`<span class="logo lg-hh lg-stap">${LOGO}</span>`,"Open HopHap vanaf je beginscherm.")}</ol>
