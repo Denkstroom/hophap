@@ -584,6 +584,7 @@ html.tour-aan,html.tour-aan body{overflow:hidden;overscroll-behavior:none}
 .gate-scherm .gate{margin:8px 0;text-align:left}
 .gate-scherm .gate-stap{border:0;border-radius:20px;padding:10px 14px;font-size:15.5px}
 .gate-scherm .link{color:var(--muted);text-decoration:underline;font-weight:400;font-size:14px;padding:10px;margin:0 auto;display:block;min-height:0}
+.tour-kop{display:flex;justify-content:space-between;align-items:center;gap:8px}.tour-kop .link{font-size:var(--fs-s);font-weight:600;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -2279,7 +2280,7 @@ function drawSetup(){
       <button class="link" data-tour="opnieuw">Uitleg nog eens bekijken</button>
       <button class="link" data-about="1">Over HopHap, privacy en rechten</button>
       <p class="muted small versie">HopHap versie ${VERSIE} · <button class="link" data-wnieuw="1">Wat is er nieuw?</button></p></div>`:""}
-    <div class="row setup-nav">${st>0?`<button class="btn btn-ghost" data-sun="-1">Terug</button>`:(SU.auto?"":`<button class="btn btn-ghost" data-sun="x">Annuleren</button>`)}
+    <div class="row setup-nav">${st>0?`<button class="btn btn-soft" data-sun="-1">Vorige</button>`:(SU.auto?"":`<button class="btn btn-ghost" data-sun="x">Annuleren</button>`)}
       <button class="btn btn-main" data-sun="${st<2?"1":"done"}">${st<2?"Volgende":SU.auto&&!S.tour?"Leg het me uit":"Klaar"}</button></div></div>`;
   el.scrollTop=0; el.firstElementChild.focus({preventScroll:true});
 }
@@ -2298,7 +2299,7 @@ TOUR[2].doel=".kop-btn"; TOUR[2].kop="3. Je vriezer"; TOUR[2].tekst="Hier zie je
 let TS=-1;
 function tourSlot(aan){ const h=document.documentElement; if(h&&h.classList) h.classList.toggle("tour-aan",aan); const b=$(".brand"); if(aan&&b&&b.classList) b.classList.remove("kop-weg"); }
 function startTour(){ closeSheet(); S.tab="vandaag"; TS=0; render(); try{ scrollTo({top:0,behavior:"instant"}); }catch(e){ scrollTo(0,0); } TS=0; tourSlot(true); drawTour(); }
-function tourNext(v){ if(v==="klaar"){ TS=-1; tourSlot(false); S.tour=1; save(); $("#tour").hidden=true; $("#tour").innerHTML=""; render(); toast("Veel kook- en eetplezier!"); return; } TS++; drawTour(); }
+function tourNext(v){ if(v==="klaar"){ TS=-1; tourSlot(false); S.tour=1; save(); $("#tour").hidden=true; $("#tour").innerHTML=""; render(); toast("Veel kook- en eetplezier!"); return; } if(v==="terug"){ TS=Math.max(0,TS-1); drawTour(); return; } TS++; drawTour(); }
 function drawTour(){
   const st=TOUR[TS], el=document.querySelector(st.doel), box=$("#tour"); if(!el||!el.getBoundingClientRect){ tourNext("klaar"); return; }
   // alleen scrollen als het doel buiten beeld staat (anders verspringt het scherm)
@@ -2309,8 +2310,8 @@ function drawTour(){
   box.innerHTML=`<div class="tour-gat" style="top:${top}px;left:${r.left-pad}px;width:${r.width+2*pad}px;height:${Math.max(bot-top,0)}px"></div>
     <svg class="tour-pijl" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"></svg>
     <div class="tour-wolk" role="dialog" aria-modal="true" aria-label="${esc(st.kop)}">
-      <p class="tour-label">Uitleg ${TS+1}/${TOUR.length}</p><h3>${esc(st.kop)}</h3><p>${esc(typeof st.tekst==="function"?st.tekst():st.tekst)}</p>${st.extra?st.extra():""}
-      <div class="row setup-nav">${laatste?"":`<button class="link" data-tour="klaar">Overslaan</button>`}
+      <div class="tour-kop"><p class="tour-label">Uitleg ${TS+1} van ${TOUR.length}</p>${S.tour?`<button class="link" data-tour="klaar">Sluiten</button>`:""}</div><h3>${esc(st.kop)}</h3><p>${esc(typeof st.tekst==="function"?st.tekst():st.tekst)}</p>${st.extra?st.extra():""}
+      <div class="row setup-nav">${TS?`<button class="btn btn-soft btn-sm" data-tour="terug">Vorige</button>`:""}
         <button class="btn btn-main btn-sm" data-tour="${laatste?"klaar":"verder"}">${laatste?"Aan de slag!":"Volgende"}</button></div></div>`;
   // wolkje onder het doel als het past, anders erboven, anders onderin het scherm. Altijd helemaal in beeld.
   // Tussen wolkje en doel blijft ruimte voor een handgetekende pijl.
