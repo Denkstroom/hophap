@@ -575,6 +575,15 @@ html.tour-aan,html.tour-aan body{overflow:hidden;overscroll-behavior:none}
 .chips.seg{background:var(--line);border-radius:14px;padding:3px;gap:0;overflow:visible}
 .chips.seg .chip{flex:1;justify-content:center;background:transparent;color:var(--muted);border-radius:11px;min-height:40px;padding:6px 10px}
 .chips.seg .chip[aria-pressed="true"]{background:var(--surface);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+/* Eerste scherm in de browser: zelfde opmaak als Ta-daa (Irene, 2026-12-03) */
+.gate-scherm{text-align:center}.gate-scherm.stack{gap:8px}
+.gate-scherm .gate-logo{width:120px;height:120px;margin:6px auto 0;display:block;border-radius:50%}
+.gate-scherm h1{color:var(--accent);font-size:26px;margin:0}
+.gate-scherm .wat{font-weight:400;font-size:16.5px;line-height:1.45;color:var(--fg);margin:0}
+.gate-scherm>p:not(.wat){color:var(--muted);margin:0;font-size:14px;line-height:1.45}
+.gate-scherm .gate{margin:8px 0;text-align:left}
+.gate-scherm .gate-stap{border:0;border-radius:20px;padding:10px 14px;font-size:15.5px}
+.gate-scherm .link{color:var(--muted);text-decoration:underline;font-weight:400;font-size:14px;padding:10px;margin:0 auto;display:block;min-height:0}
 </style>
 </head>
 <body>
@@ -2246,7 +2255,7 @@ function drawSetup(){
   const rb=(val,label)=>`<label class="opt"><input type="radio" name="por" data-por="${val}" ${d.por===val?"checked":""}><span>${label}</span></label>`;
   const rr=(val,label,sub)=>`<label class="opt"><input type="radio" name="rest" data-rest="${val}" ${(d.rest!==0?1:0)===val?"checked":""}><span>${label}<br><span class="muted small">${sub}</span></span></label>`;
   const body=[
-   `${SU.auto?`<h1>Hoi, welkom bij HopHap!</h1>${isIOS()&&isApp()?"":`<p class="wat">Je eetplanner: kies wat je wilt eten, en je week en boodschappenlijst maken zichzelf.</p>`}<p>Drie korte vragen voor je je eten kunt plannen. Je kunt alles later nog aanpassen.</p>`:`<h1>Mijn instellingen</h1>`}
+   `${SU.auto?`<h1>Hoi, welkom bij HopHap!</h1>${isIOS()&&isApp()?"":`<p class="wat">Plan snel en lekker eten. Kies gezonde recepten, fuck-it gerechten of iets uit je vriezer. HopHap onthoudt wat erin ligt, dus je vergeet niks. En je boodschappenlijst? Die maakt zichzelf.</p>`}<p>Drie korte vragen voor je je eten kunt plannen. Je kunt alles later nog aanpassen.</p>`:`<h1>Mijn instellingen</h1>`}
     <div class="stack tight"><h2>Welke apparaten heb je?</h2><div class="opt-grid">${Object.entries(APS).map(([k,l])=>cb("ap",k,l)).join("")}</div>
     <p class="muted small">De recepten passen zich aan. Heb je geen oven? Dan krijg je bijvoorbeeld de pan- of slowcookerversie.</p></div>`,
    `<div class="stack tight"><h2>Wat eet je?</h2><div class="opt-grid">${cb("eat","vlees","Vlees")}${cb("eat","vis","Vis")}</div>
@@ -2330,8 +2339,6 @@ if(window.addEventListener) window.addEventListener("resize",()=>{ if(TS>=0) dra
 
 // ---------- 7. ZELFSTANDIG (als losse website): beginscherm-tip, backup, over ----------
 const SITE=!window.claude;
-// Welke browser? Zodat de uitleg niet altijd 'Safari' zegt (Irene, 2026-12-03)
-const browserNaam=()=>{const u=navigator.userAgent||"";return /CriOS/.test(u)?"Chrome":/FxiOS|Firefox/.test(u)?"Firefox":/EdgiOS|Edg\//.test(u)?"Edge":/SamsungBrowser/.test(u)?"Samsung Internet":/Chrome/.test(u)?"Chrome":/Safari/.test(u)?"Safari":"je browser";};
 const isApp=()=>{try{return matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;}catch(e){return false;}};
 const isIOS=()=>/iPhone|iPad|iPod/.test(navigator.userAgent||"")||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
 let HINT=false; try{HINT=SITE&&!isApp()&&!localStorage.getItem("hophap-hint")&&!localStorage.getItem("hophap-safari");}catch(e){} // koos je bewust voor Safari? dan niet nog eens vragen
@@ -2341,15 +2348,15 @@ const needGate=()=>{try{return SITE&&isIOS()&&!isApp()&&!localStorage.getItem("h
 function openGate(){
   const el=$("#setup"); el.hidden=false;
   const stap=(n,icoon,tekst)=>`<li class="gate-stap"><span class="gate-nr">${n}</span><span class="gate-ic">${icoon}</span><span>${tekst}</span></li>`;
-  el.innerHTML=`<div class="setup-in stack" role="dialog" aria-modal="true" aria-label="Zet HopHap op je beginscherm" tabindex="-1">
+  el.innerHTML=`<div class="setup-in stack gate-scherm" role="dialog" aria-modal="true" aria-label="Zet HopHap op je beginscherm" tabindex="-1">
     <span class="logo gate-logo lg-hh" aria-hidden="true">${LOGO}</span>
     <h1>Hoi, welkom bij HopHap!</h1>
-    <p class="wat">Je eetplanner: kies wat je wilt eten, en je week en boodschappenlijst maken zichzelf.</p>
-    <p>Zet hem eerst op je beginscherm, dan werkt hij als een echte app.</p>
+    <p class="wat">Plan snel en lekker eten. Kies gezonde recepten, fuck-it gerechten of iets uit je vriezer. HopHap onthoudt wat erin ligt, dus je vergeet niks. En je boodschappenlijst? Die maakt zichzelf.</p>
+    <p>Zet hem op je beginscherm, dan werkt hij als een echte app. Alles wat je invult, blijft op je eigen telefoon.</p>
     <ol class="gate">${stap(1,ic("share"),"Tik op <b>Deel</b>. Zie je die knop niet? Tik dan eerst op <b>···</b>.")}
       ${stap(2,ic("plus"),"Kies <b>Zet op beginscherm</b>.")}
       ${stap(3,`<span class="logo lg-hh lg-stap">${LOGO}</span>`,"Open HopHap vanaf je beginscherm.")}</ol>
-    <button class="link" data-gate="safari">Liever in ${browserNaam()} gebruiken</button></div>`;
+    <button class="link" data-gate="safari">Liever in je browser gebruiken</button></div>`;
   el.firstElementChild.focus({preventScroll:true});
 }
 // ---------- Deelkaart ----------
@@ -2461,7 +2468,7 @@ function openBewaar(){
   const stap=(n,icoon,tekst)=>`<li class="gate-stap"><span class="gate-nr">${n}</span><span class="gate-ic">${icoon}</span><span>${tekst}</span></li>`;
   const ios=isIOS();
   sheetWrap("Zet HopHap op je beginscherm",`<div><h2>Zet HopHap op je beginscherm</h2>
-    <p class="muted">${ios&&browserNaam()==="Safari"?"Je gebruikt HopHap nu in Safari. Open je HopHap een week niet, dan wist Safari je planning. Ook als je je geschiedenis wist, ben je alles kwijt. Op je beginscherm blijft alles bewaard.":ios?`Je gebruikt HopHap nu in ${browserNaam()}. Open je HopHap een tijdje niet, dan kan ${browserNaam()} je planning wissen. Ook als je je geschiedenis wist, ben je alles kwijt. Op je beginscherm blijft alles bewaard.`:`Je gebruikt HopHap nu in ${browserNaam()}. Wis je je geschiedenis, of raakt je telefoon vol, dan kan je planning weg zijn. Op je beginscherm blijft alles bewaard.`}</p></div>
+    <p class="muted">${ios?"Je gebruikt HopHap nu in je browser. Open je HopHap een tijdje niet, dan kan je browser je planning wissen. Ook als je je geschiedenis wist, ben je alles kwijt. Op je beginscherm blijft alles bewaard.":"Je gebruikt HopHap nu in je browser. Wis je je geschiedenis, of raakt je telefoon vol, dan kan je planning weg zijn. Op je beginscherm blijft alles bewaard."}</p></div>
     <ol class="gate">${ios?stap(1,ic("share"),"Tik op <b>Deel</b>. Zie je die knop niet? Tik dan eerst op <b>···</b>."):stap(1,"⋮","Tik rechtsboven op <b>⋮</b>.")}
       ${stap(2,ic("plus"),ios?"Kies <b>Zet op beginscherm</b>.":"Kies <b>App installeren</b> of <b>Toevoegen aan startscherm</b>.")}
       ${stap(3,`<span class="logo lg-hh lg-stap">${LOGO}</span>`,"Open HopHap vanaf je beginscherm.")}</ol>
