@@ -536,9 +536,13 @@ h1{font-size:2.3rem}.sheet h2,.nieuw h2{font-size:1.9rem;line-height:1.05}
 .ev-plus .ev-tx{display:flex!important;flex-direction:column;gap:2px;flex:1!important;text-align:left}
 html.tour-aan,html.tour-aan body{overflow:hidden;overscroll-behavior:none}
 #tour{touch-action:none}.tour-wolk{touch-action:pan-y}
-.kop-let{margin-left:10px;width:40px;height:40px;border-radius:50%;border:0;background:#e0691f;color:#fff;font-weight:900;font-size:1.4rem;line-height:1;display:grid;place-items:center;box-shadow:0 3px 10px rgba(232,115,26,.45);flex:none;animation:let-tik 4s ease-in-out 1s 3}
-@keyframes let-tik{0%,86%,100%{transform:none}90%{transform:rotate(-12deg) scale(1.08)}95%{transform:rotate(10deg) scale(1.08)}}
-@media (prefers-reduced-motion:reduce){.kop-let{animation:none}}
+.bk{display:grid;grid-template-columns:auto 1fr;gap:2px 12px;align-items:center;margin-top:4px}
+.bk.binnen{animation:bk-in .6s cubic-bezier(.3,1.4,.5,1) .3s both}
+.bk .logo{grid-row:span 3;width:48px;height:48px;border-radius:12px;overflow:hidden;transform-origin:50% 90%;animation:bk-zwaai 4s ease-in-out 1.5s infinite}
+.bk b{line-height:1.25}.bk .btn{justify-self:start;margin-top:6px}
+@keyframes bk-in{from{transform:translateY(-16px);opacity:0}to{transform:none;opacity:1}}
+@keyframes bk-zwaai{0%,72%,100%{transform:none}78%{transform:rotate(-12deg)}86%{transform:rotate(10deg)}93%{transform:rotate(-5deg)}}
+@media (prefers-reduced-motion:reduce){.bk.binnen,.bk .logo{animation:none}}
 .ex-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .ex-tile{display:flex;flex-direction:column;align-items:center;gap:6px;background:var(--surface);border:1.5px solid var(--line);border-radius:var(--r-m);padding:12px 8px 8px;text-align:center}
 .ex-tile.on{border:2.5px solid var(--accent);background:var(--accent-soft)}
@@ -1654,9 +1658,9 @@ function renderVandaag(){
   }
   const d0=dayAt(0), d6=dayAt(6), kort=d=>d.toLocaleDateString("nl-NL",{day:"numeric",month:"short"}).replace(".","");
   $("#v-vandaag").innerHTML=`
-    <header class="brand"><span class="logo kop-logo lg-hh" role="img" aria-label="HopHap">${LOGO}</span>${SITE&&!isApp()?`<button class="kop-let" data-bewaar="1" aria-label="Belangrijk: zet HopHap op je beginscherm">!</button>`:""}<span class="range">${d0.getMonth()===d6.getMonth()?d0.getDate():kort(d0)} – ${kort(d6)}</span>
+    <header class="brand"><span class="logo kop-logo lg-hh" role="img" aria-label="HopHap">${LOGO}</span><span class="range">${d0.getMonth()===d6.getMonth()?d0.getDate():kort(d0)} – ${kort(d6)}</span>
       <button class="kop-btn" data-tab="vriezer">${ic("snow")}Vriezer${(()=>{const n=vzFree().length;return n?`<span class="kop-n" aria-label="${n} in je vriezer">${n}</span>`:"";})()}</button><span id="kop-mand"></span><button class="icon-btn" data-meer="1" aria-label="Meer: alle gerechten en instellingen">${ic("meer")}</button></header>
-    ${parkHTML()}${vzVraagHTML()}
+    ${bewaarKaart()}${parkHTML()}${vzVraagHTML()}
     <div class="week-head" aria-hidden="true"><span class="wk-datum">${d0.getMonth()===d6.getMonth()?d0.getDate():kort(d0)}–${kort(d6)}</span><span>lunch</span><span>avond</span></div>
     ${hasAvond||TS>=0?"":`<div class="hint-card" role="note"><b>Begin hier!</b><p class="small">Tik op een vakje en kies wat je wilt eten. Plan zoveel dagen als je wilt.</p></div>`}
     <ul class="week">${hasAvond?rows:rows.replace('class="slot" data-slot="l|'+isoOf(dayAt(0))+'"','class="slot glow" data-slot="l|'+isoOf(dayAt(0))+'"')}</ul>
@@ -2461,6 +2465,16 @@ function openBewaar(){
       ${stap(3,`<span class="logo lg-hh lg-stap">${LOGO}</span>`,"Open HopHap vanaf je beginscherm.")}</ol>
     ${ios?`<p class="note"><b>Let op:</b> je planning gaat niet vanzelf mee naar de app op je beginscherm. Maak dus eerst een backup: menu → Mijn instellingen → Backup maken. Zet die daarna in de app terug: menu → Mijn instellingen → Backup terugzetten.</p>`:`<p class="note">Je planning gaat vanzelf mee naar de app op je beginscherm.</p>`}`,
     `<div class="row foot-row"><button class="btn btn-main" data-close="1">Oké, ik doe het</button></div>`);
+}
+// Zolang HopHap in de browser draait: kaartje boven je week (konijn zwaait). Alleen de eerste keer schuift hij binnen.
+let BK_GEZIEN=false;
+function bewaarKaart(){
+  if(!SITE||isApp()) return "";
+  const cls=BK_GEZIEN?"":" binnen"; BK_GEZIEN=true;
+  return `<div class="hint-card bk${cls}" role="note"><span class="logo lg-hh" aria-hidden="true">${LOGO}</span>
+    <b>${isIOS()?"Safari gooit je planning weg als je HopHap een week niet opent.":"In de browser kan je planning zomaar weg zijn."}</b>
+    <span class="small muted">Zet HopHap op je beginscherm, dan blijft alles bewaard.</span>
+    <button class="btn btn-main btn-sm" data-bewaar="1">Laat zien hoe</button></div>`;
 }
 function hintHTML(){
   if(!HINT) return "";
